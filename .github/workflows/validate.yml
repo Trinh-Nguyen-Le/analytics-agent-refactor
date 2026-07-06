@@ -1,0 +1,51 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Syntax-check validator scripts
+        run: |
+          python -m py_compile tooling/validators/check_geometry.py
+          python -m py_compile tooling/validators/check_bindings.py
+          python -m py_compile framework/skills/data-profiling/scripts/profile_table.py
+
+      - name: Validate metric definition JSON Schema is well-formed
+        run: |
+          python - <<'PY'
+          import json, sys
+          p = "framework/standards/metric-definition-schema.json"
+          json.load(open(p))
+          print(f"OK: {p} is valid JSON")
+          PY
+
+      - name: Run PBIR validators on any built domains
+        run: |
+          set -e
+          shopt -s nullglob
+          found=0
+          for d in domains/*/; do
+            pages="${d}05-report"
+            model="${d}04-semantic-model"
+            # only run when a report actually has pages
+            if [ -d "${pages}" ] && find "${pages}" -name 'pages' -type d | grep -q .; then
+              found=1
+              echo "::group::geometry ${d}"
+              python tooling/validators/check_geometry.py "$(find "${pages}" -name pages -type d | head -1)" || exit 1
+              echo "::endgroup::"
+            fi
+          done
+          if [ "$found" = "0" ]; then
+            echo "No built reports yet — validators skipped (scaffolding phase)."
+          fi

@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://datapot.edu.vn/schemas/metric-definition.schema.json",
+  "title": "Metric Definition",
+  "description": "Schema for a single entry in a domain metric catalog. The metric-architect agent must validate every metric against this schema before hand-off to data profiling and DAX authoring.",
+  "type": "object",
+  "required": [
+    "id",
+    "display_name",
+    "definition",
+    "formula",
+    "format_string",
+    "owner",
+    "domain",
+    "category",
+    "frequency"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Unique snake_case identifier within the domain, e.g. net_interest_margin."
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Title Case business name matching the DAX measure name, e.g. 'Net Interest Margin'."
+    },
+    "definition": {
+      "type": "string",
+      "description": "Plain-language business definition of what the metric means."
+    },
+    "formula": {
+      "type": "string",
+      "description": "Mathematical/business formula, e.g. 'Net Interest Income / Average Earning Assets'."
+    },
+    "dax_expression": {
+      "type": "string",
+      "description": "Intended DAX implementation (finalized in stage 4). Optional at stage 2."
+    },
+    "format_string": {
+      "type": "string",
+      "description": "Power BI format string, e.g. '#,##0', '0.00%', '$ #,##0'."
+    },
+    "owner": {
+      "type": "string",
+      "description": "Business owner / accountable role, e.g. CFO, Head of Retail."
+    },
+    "domain": {
+      "type": "string",
+      "description": "Business domain, e.g. banking, retail, insurance."
+    },
+    "category": {
+      "type": "string",
+      "description": "Metric category, e.g. profitability, liquidity, growth, risk, satisfaction."
+    },
+    "frequency": {
+      "type": "string",
+      "enum": ["real_time", "daily", "weekly", "monthly", "quarterly", "annual"],
+      "description": "Refresh / reporting cadence."
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["headline_kpi", "supporting", "diagnostic"],
+      "description": "Prioritization tier for report placement."
+    },
+    "numerator_table": {
+      "type": "string",
+      "description": "Source/fact table providing the numerator quantity."
+    },
+    "denominator_table": {
+      "type": "string",
+      "description": "Source/fact table providing the denominator quantity (ratios only)."
+    },
+    "filters": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Business filters applied, e.g. \"product_type IN ('loan','deposit')\"."
+    },
+    "target": {
+      "type": ["number", "string", "null"],
+      "description": "Target/benchmark value, if defined."
+    },
+    "parent_metric": {
+      "type": ["string", "null"],
+      "description": "id of the parent metric in the driver tree, or null for a root metric."
+    }
+  }
+}

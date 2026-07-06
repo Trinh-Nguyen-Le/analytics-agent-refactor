@@ -1,0 +1,54 @@
+# Driver / Metric Tree — <domain>
+# Stage 2 output. Each node decomposes into operands via `formula`. Leaves map to source quantities.
+# Every metric must also have a catalog entry validating against
+# framework/standards/metric-definition-schema.json.
+
+domain: <domain>            # banking | retail | insurance | ...
+
+metrics:
+  - id: <root_metric_id>            # snake_case, unique
+    display_name: <Root Metric>
+    formula: "<A> / <B>"
+    owner: <role>
+    category: <profitability|liquidity|growth|risk|satisfaction>
+    frequency: monthly
+    format_string: "0.00%"
+    tier: headline_kpi
+    children:
+      - id: <operand_a_id>
+        display_name: <Operand A>
+        formula: "<A1> - <A2>"
+        numerator_table: <FactTable>
+        children:
+          - id: <operand_a1_id>
+            display_name: <Operand A1>
+            formula: "<Balance> * <Rate>"
+            fact_table: <FactTable>
+            measure: "[<DAX Measure Name>]"   # intent; finalized in stage 4
+      - id: <operand_b_id>
+        display_name: <Operand B>
+        formula: "AVERAGE(<column>)"
+        fact_table: <FactTable>
+
+# --- Banking example (delete when filling in) -----------------------------
+# - id: net_interest_margin
+#   display_name: Net Interest Margin
+#   formula: "Net Interest Income / Average Earning Assets"
+#   owner: CFO
+#   category: profitability
+#   frequency: monthly
+#   format_string: "0.00%"
+#   tier: headline_kpi
+#   children:
+#     - id: net_interest_income
+#       display_name: Net Interest Income
+#       formula: "Interest Income - Interest Expense"
+#       children:
+#         - id: interest_income
+#           display_name: Interest Income
+#           formula: "Loan Balance * Average Yield"
+#           fact_table: FactLoanOrigination
+#         - id: interest_expense
+#           display_name: Interest Expense
+#           formula: "Deposit Balance * Cost of Funds"
+#           fact_table: AccountSnapshots

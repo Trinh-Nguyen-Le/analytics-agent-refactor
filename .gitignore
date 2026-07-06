@@ -1,0 +1,39 @@
+# Power BI / PBIP artifacts
+*.abf
+cache.abf
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+
+# Data (never commit raw source data)
+Data/
+data/
+*.csv
+*.xlsx
+*.parquet
+!framework/templates/**/*.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Backups
+*.bak

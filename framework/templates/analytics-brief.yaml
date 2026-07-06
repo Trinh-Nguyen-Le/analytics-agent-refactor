@@ -1,0 +1,154 @@
+# Analytics Brief — <domain>
+# THE handoff contract. Stage 3 emits this; the model-handoff and report-handoff
+# skills consume it to drive skills-for-fabric. It MUST serialize to JSON that
+# validates against framework/standards/analytics-brief-schema.json.
+#
+# Fill every required block. `metrics:` entries must each validate against
+# framework/standards/metric-definition-schema.json (reuse your Stage 2 catalog).
+
+brief_version: "1.0.0"
+domain: <domain>                       # banking | retail | insurance | ...
+
+# --- Localization layer (the datapot moat) --------------------------------
+locale:
+  language: vi-VN
+  bilingual: true                      # display_name carries VI; display_name_secondary carries EN
+  currency_format: '#,##0 "₫"'         # VND
+  date_format: dd/MM/yyyy
+  number_format: '#,##0.##'
+  fiscal_year_start_month: 1           # VN statutory calendar year
+
+# --- Who + why (pre-answers report-planning Round 1) ----------------------
+audience:
+  primary: executive                   # executive | analyst | operator | external | enthusiast
+  job_to_be_done: <the decision this report enables>
+  success_criteria: <what 'good' looks like>
+  tone: concise executive
+
+# --- The story + the questions each page answers (from the logic tree) ----
+narrative:
+  core_story: <one-paragraph spine>
+  key_questions:
+    - question: <a decision-oriented question>
+      metric_ids: [<metric_id>]
+      suggested_archetype: Executive Summary
+
+# --- Validated metric catalog (Stage 2; each validates against metric schema)
+metrics:
+  - id: <metric_id>
+    display_name: <Title Case name>
+    definition: <plain-language meaning>
+    formula: "<A> / <B>"
+    format_string: "0.00%"
+    owner: <role>
+    domain: <domain>
+    category: <profitability|liquidity|growth|risk|satisfaction>
+    frequency: monthly
+    tier: headline_kpi
+
+# --- Profiled data shape (Stage 3) ----------------------------------------
+source_model:
+  facts:
+    - name: <FactTable>
+      grain: one row per <event>
+      keys: [<key1>]
+      source: <path/to/raw>
+  dimensions:
+    - name: <DimTable>
+      key: <key_column>
+      role: entity                     # date|geography|entity|category|owner|status|segment|other
+  grain: <analysis grain, e.g. branch x month>
+  relationships:
+    - from: <FactTable>[<fk>]
+      to: <DimTable>[<pk>]
+      cardinality: many-to-one
+  quality_flags:
+    - severity: WARN                   # ERR | WARN | INFO
+      message: <what the profiler flagged>
+      column: <column>
+
+# --- Clean & transform applied before modeling (Stage 4 transform-handoff) -
+# Omit or use [] if the data was already model-ready. The actual Power Query /
+# Spark / medallion work is delegated to skills-for-fabric; this only records it.
+transforms:
+  - target: <Table[Column]>
+    action: <e.g. dedupe on key, cast to date, filter test rows>
+    resolves_flag: <the quality_flags message this fixes>
+    tool: dataflows-authoring-cli      # dataflows-authoring-cli | spark-authoring-cli | e2e-medallion-architecture | other
+    output: <e.g. Gold table Transactions_clean>
+
+# --- Where it ends up -----------------------------------------------------
+delivery:
+  target: local_pbip_only             # local_pbip_only | publish_existing_workspace | create_new_model_and_report | update_existing_report | decide_later
+  workspace: null
+
+theme:
+  name: Datapot
+  theme_file: shared/themes/datapot-theme.json
+
+# ==========================================================================
+# WORKED VN EXAMPLE (retail banking) — delete when filling in
+# ==========================================================================
+# brief_version: "1.0.0"
+# domain: banking
+# locale:
+#   language: vi-VN
+#   bilingual: true
+#   currency_format: '#,##0 "₫"'
+#   date_format: dd/MM/yyyy
+#   fiscal_year_start_month: 1
+# audience:
+#   primary: executive
+#   job_to_be_done: Quyết định chi nhánh nào cần kế hoạch phục hồi dịch vụ trong quý này.
+#   success_criteria: Lãnh đạo xác định được top chi nhánh tụt hạng NPS trong 30 giây.
+#   tone: concise executive
+# narrative:
+#   core_story: Bức tranh hiệu suất chi nhánh & kênh giao dịch, làm nổi bật dịch chuyển số hoá và rủi ro dịch vụ.
+#   key_questions:
+#     - question: Tổng giá trị giao dịch đang chảy bao nhiêu và xu hướng ra sao?
+#       metric_ids: [gross_transaction_value, total_transactions]
+#       suggested_archetype: Executive Summary
+#     - question: Kênh nào đang dịch chuyển sang số hoá, nhanh đến đâu?
+#       metric_ids: [digital_adoption_rate]
+#       suggested_archetype: Analytical Canvas
+#     - question: Chi nhánh nào tụt hạng về NPS và mục tiêu?
+#       metric_ids: [nps, target_attainment]
+#       suggested_archetype: Comparative Benchmark
+# metrics:
+#   - id: digital_adoption_rate
+#     display_name: Tỷ lệ giao dịch số
+#     definition: Phần trăm giao dịch thực hiện qua kênh số trên tổng giao dịch.
+#     formula: "Digital Transactions / Total Transactions"
+#     format_string: "0.0%"
+#     owner: Head of Digital
+#     domain: banking
+#     category: growth
+#     frequency: monthly
+#     tier: headline_kpi
+# source_model:
+#   facts:
+#     - name: Transactions
+#       grain: one row per transaction
+#       keys: [TransactionID]
+#       source: reports/01-branch-channel-performance/dataset/raw/Transactions
+#   dimensions:
+#     - name: Branch
+#       key: BranchID
+#       role: entity
+#     - name: Channel
+#       key: ChannelID
+#       role: category
+#     - name: Date
+#       key: DateKey
+#       role: date
+#   grain: branch x channel x month
+#   relationships:
+#     - from: Transactions[BranchID]
+#       to: Branch[BranchID]
+#       cardinality: many-to-one
+#   quality_flags:
+#     - severity: INFO
+#       message: 36 monthly partitions 2023-01..2025-12, 100% synthetic.
+# delivery:
+#   target: local_pbip_only
+#   workspace: null

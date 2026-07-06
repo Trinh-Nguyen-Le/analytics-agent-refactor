@@ -1,0 +1,257 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://datapot.edu.vn/schemas/analytics-brief.schema.json",
+  "title": "Analytics Brief",
+  "description": "THE handoff contract between the datapot-analytics-agent consulting layer (Stages 1-3: domain-analysis, metric-tree-design, data-profiling) and the skills-for-fabric execution layer (semantic-model-authoring, powerbi-report-planning). Stage 3 emits one validated analytics-brief; the model-handoff and report-handoff skills consume it and pre-fill the Microsoft skills' inputs. If this validates, delegation is safe; if it does not, do NOT hand off. The consulting layer owns this file; the execution layer never edits it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "brief_version",
+    "domain",
+    "locale",
+    "audience",
+    "narrative",
+    "metrics",
+    "source_model",
+    "delivery"
+  ],
+  "properties": {
+    "brief_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "SemVer of the analytics-brief contract this document targets, e.g. '1.0.0'."
+    },
+    "domain": {
+      "type": "string",
+      "description": "Business domain, e.g. banking, retail, insurance. Must match the domain used in the metric catalog."
+    },
+    "locale": {
+      "type": "object",
+      "description": "Localization layer — the datapot moat. Carries how a local (esp. Vietnamese) report is read and formatted. Feeds powerbi-report-design labels/theme and semantic-model format strings.",
+      "additionalProperties": false,
+      "required": ["language", "currency_format", "date_format"],
+      "properties": {
+        "language": {
+          "type": "string",
+          "description": "Primary UI language tag, e.g. 'vi-VN', 'en-US'."
+        },
+        "bilingual": {
+          "type": "boolean",
+          "description": "If true, metric display_name carries both VI and EN (see display_name_secondary in the metric catalog)."
+        },
+        "currency_format": {
+          "type": "string",
+          "description": "Power BI format string for money, e.g. '#,##0 \"₫\"' for VND, '$ #,##0' for USD."
+        },
+        "date_format": {
+          "type": "string",
+          "description": "Preferred date display, e.g. 'dd/MM/yyyy' (VN convention)."
+        },
+        "number_format": {
+          "type": "string",
+          "description": "Default numeric format, e.g. '#,##0.##'. Optional."
+        },
+        "fiscal_year_start_month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "1 = January (VN statutory calendar-year default). Optional."
+        }
+      }
+    },
+    "audience": {
+      "type": "object",
+      "description": "Who the report is for and the decision it supports. Pre-answers powerbi-report-planning Round 1.",
+      "additionalProperties": false,
+      "required": ["primary", "job_to_be_done"],
+      "properties": {
+        "primary": {
+          "type": "string",
+          "enum": ["executive", "analyst", "operator", "external", "enthusiast"],
+          "description": "Maps 1:1 to powerbi-report-planning Round 1 audience choices."
+        },
+        "job_to_be_done": {
+          "type": "string",
+          "description": "The decision/action the report enables, e.g. 'Decide which branches need a service-recovery plan this quarter.'"
+        },
+        "success_criteria": {
+          "type": "string",
+          "description": "What 'good' looks like for this audience. Optional."
+        },
+        "tone": {
+          "type": "string",
+          "description": "Desired feel, e.g. 'concise executive', 'exploratory'. Optional; the design skill owns the final tone catalog entry."
+        }
+      }
+    },
+    "narrative": {
+      "type": "object",
+      "description": "The story and the questions each page must answer. Derived from the Stage 1 logic-tree. Feeds powerbi-report-planning Narrative + Round 3 page plan.",
+      "additionalProperties": false,
+      "required": ["core_story", "key_questions"],
+      "properties": {
+        "core_story": {
+          "type": "string",
+          "description": "One-paragraph spine of the report."
+        },
+        "key_questions": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ordered business questions. Each becomes a page (or a hero visual). The order suggests page order.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["question", "metric_ids"],
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "A decision-oriented question, e.g. 'Which channels are shifting to digital, and how fast?'"
+              },
+              "metric_ids": {
+                "type": "array",
+                "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+                "description": "IDs of metrics (from metrics[]) that answer this question."
+              },
+              "suggested_archetype": {
+                "type": "string",
+                "enum": [
+                  "Executive Summary",
+                  "Operational Monitor",
+                  "Analytical Canvas",
+                  "Narrative Story",
+                  "Comparative Benchmark"
+                ],
+                "description": "Optional hint that maps to a powerbi-report-design archetype. The design skill makes the final call."
+              }
+            }
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The validated metric catalog (Stage 2 output). Every item MUST validate against metric-definition-schema.json. Feeds report-spec 'Model requirements' + semantic-model-authoring measure creation.",
+      "items": { "$ref": "./metric-definition-schema.json" }
+    },
+    "source_model": {
+      "type": "object",
+      "description": "The profiled data shape (Stage 3 output). Feeds semantic-model-authoring table/relationship design and powerbi-report-planning Round 2 risks.",
+      "additionalProperties": false,
+      "required": ["facts", "dimensions", "grain"],
+      "properties": {
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "grain"],
+            "properties": {
+              "name": { "type": "string" },
+              "grain": { "type": "string", "description": "One row per ... e.g. 'one row per transaction'." },
+              "keys": { "type": "array", "items": { "type": "string" } },
+              "source": { "type": "string", "description": "File/table/path the profiler read." }
+            }
+          }
+        },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "key"],
+            "properties": {
+              "name": { "type": "string" },
+              "key": { "type": "string", "description": "Primary key column." },
+              "role": {
+                "type": "string",
+                "enum": ["date", "geography", "entity", "category", "owner", "status", "segment", "other"],
+                "description": "Semantic role, aligned to powerbi-report-planning Round 2 dimension buckets."
+              }
+            }
+          }
+        },
+        "grain": {
+          "type": "string",
+          "description": "The overall analysis grain the report operates at, e.g. 'branch x month'."
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "type": "string", "description": "FactTable[column]." },
+              "to": { "type": "string", "description": "DimTable[column]." },
+              "cardinality": { "type": "string", "enum": ["many-to-one", "one-to-one", "one-to-many"] }
+            }
+          }
+        },
+        "quality_flags": {
+          "type": "array",
+          "description": "DQ issues the profiler raised. Become report-spec 'Data caveats' and planning 'Risks'.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["severity", "message"],
+            "properties": {
+              "severity": { "type": "string", "enum": ["ERR", "WARN", "INFO"] },
+              "message": { "type": "string" },
+              "column": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "description": "Where the finished report ends up. Feeds powerbi-report-planning Round 4 delivery + powerbi-report-management publish.",
+      "additionalProperties": false,
+      "required": ["target"],
+      "properties": {
+        "target": {
+          "type": "string",
+          "enum": [
+            "local_pbip_only",
+            "publish_existing_workspace",
+            "create_new_model_and_report",
+            "update_existing_report",
+            "decide_later"
+          ]
+        },
+        "workspace": { "type": ["string", "null"], "description": "Fabric workspace name (never a hardcoded ID). Resolved at runtime." }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "description": "Optional brand direction. If present, powerbi-report-design makes one option brand-forward.",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "theme_file": { "type": "string", "description": "Relative path to a Power BI theme JSON, e.g. shared/themes/datapot-theme.json." }
+      }
+    },
+    "transforms": {
+      "type": "array",
+      "description": "Clean & transform steps applied to the raw data before modeling (Stage 4 transform-handoff output). Each maps a data-quality issue to the fix and the skills-for-fabric tool that applied it. Present only when the data needed cleaning; the actual Power Query / Spark / medallion work is DELEGATED, this section only documents it so the run is reproducible.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["target", "action", "tool"],
+        "properties": {
+          "target": { "type": "string", "description": "Table (and optional column) the transform applies to, e.g. 'Transactions[Amount]'." },
+          "action": { "type": "string", "description": "What was done, e.g. 'trim whitespace', 'cast to date', 'dedupe on TransactionID', 'filter out test rows'." },
+          "resolves_flag": { "type": "string", "description": "The source_model.quality_flags[].message this fix resolves. Optional." },
+          "tool": {
+            "type": "string",
+            "enum": ["dataflows-authoring-cli", "spark-authoring-cli", "e2e-medallion-architecture", "other"],
+            "description": "The skills-for-fabric skill delegated to for this transform."
+          },
+          "output": { "type": "string", "description": "Where the cleaned data lands, e.g. 'Gold lakehouse table Transactions_clean'." }
+        }
+      }
+    }
+  }
+}

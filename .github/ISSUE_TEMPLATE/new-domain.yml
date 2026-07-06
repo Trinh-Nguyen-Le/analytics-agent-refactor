@@ -1,0 +1,45 @@
+name: New domain
+description: Onboard a new business domain into the analytics agent fleet.
+title: "[domain] <name>"
+labels: ["domain", "roadmap"]
+body:
+  - type: input
+    id: domain-name
+    attributes:
+      label: Domain name
+      placeholder: retail
+    validations:
+      required: true
+  - type: textarea
+    id: processes
+    attributes:
+      label: Key business processes
+      description: The core value-chain processes (acquire, transact, service, retain, ...).
+    validations:
+      required: true
+  - type: textarea
+    id: questions
+    attributes:
+      label: Top business questions
+      description: The strategic questions this domain's analytics must answer (stage 1 input).
+    validations:
+      required: true
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Candidate headline metrics
+      description: Initial guess at headline KPIs (stage 2 will formalize these).
+  - type: textarea
+    id: data
+    attributes:
+      label: Source data systems
+      description: Where the data comes from; sample availability; refresh cadence.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Onboarding checklist
+      options:
+        - label: Copied domains/_template to domains/<name>
+        - label: Added a row to domains/README.md registry

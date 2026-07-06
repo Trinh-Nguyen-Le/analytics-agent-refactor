@@ -1,0 +1,36 @@
+name: Pipeline task
+description: A task scoped to a specific pipeline stage and domain.
+title: "[task] <summary>"
+labels: ["task"]
+body:
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Pipeline stage
+      options:
+        - "1 - Domain analysis"
+        - "2 - Metric definition"
+        - "3 - Data profiling"
+        - "4 - Semantic model + DAX"
+        - "5 - Report + visual"
+        - "cross-cutting"
+    validations:
+      required: true
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+      placeholder: banking
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done-when
+      description: The gate this task must pass (standards / validators / BPA).
+    validations:
+      required: true

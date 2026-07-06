@@ -1,0 +1,40 @@
+name: New agent or skill
+description: Add a new agent role or SKILL.md to the fleet.
+title: "[agent] <name>"
+labels: ["agent", "roadmap"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Agent / skill name
+      placeholder: anomaly-detector
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Pipeline stage
+      options:
+        - "1 - Domain analysis"
+        - "2 - Metric definition"
+        - "3 - Data profiling"
+        - "4 - Semantic model + DAX"
+        - "5 - Report + visual"
+        - "cross-cutting"
+    validations:
+      required: true
+  - type: textarea
+    id: mission
+    attributes:
+      label: Mission
+      description: One paragraph — job, inputs, outputs, failure modes.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Deliverables
+      options:
+        - label: Role spec added to framework/fleet/
+        - label: SKILL.md added to framework/skills/<name>/
+        - label: Referenced from the relevant pipeline stage
